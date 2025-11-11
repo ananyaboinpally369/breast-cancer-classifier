@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Breast Cancer Classifier</title>
+  <script src="onnx.min.js"></script>
+</head>
+<body>
+
+<h2>Breast Cancer ONNX Classifier</h2>
+
+<p>Enter 30 features separated by commas:</p>
+
+<textarea id="inputData" rows="4" cols="80">
+</textarea><br><br>
+
+<button onclick="predict()">Predict</button>
+
+<h3 id="result">Prediction: </h3>
+
+<script>
+async function predict() {
+    const session = await ort.InferenceSession.create('./breast_cancer_model.onnx');
+
+    // Read input from text box
+    let raw = document.getElementById("inputData").value.trim().split(",");
+    let nums = raw.map(Number);
+
+    // Convert to tensor
+    const tensor = new ort.Tensor("float32", Float32Array.from(nums), [1, nums.length]);
+
+    const output = await session.run({ input: tensor });
+    let scores = output.output.data;
+
+    let pred = scores[0] > scores[1] ? 0 : 1;
+
+    document.getElementById("result").innerHTML =
+        "Prediction: " + pred + (pred === 1 ? " (Malignant)" : " (Benign)");
+}
+</script>
+
+</body>
+</html>
